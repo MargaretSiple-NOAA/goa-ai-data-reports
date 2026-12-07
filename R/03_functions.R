@@ -314,7 +314,7 @@ make_tab3 <- function(species_code = NULL, year = NULL, biomass_tbl, area_tbl, d
     area_lookup0 <- area_tbl |>
       dplyr::filter(AREA_TYPE %in% c(
         "INPFC BY DEPTH",
-        # "INPFC",
+        "INPFC",
         "DEPTH",
         "REGION"
       ))
@@ -343,7 +343,6 @@ make_tab3 <- function(species_code = NULL, year = NULL, biomass_tbl, area_tbl, d
       PERCENT_POS,
       CPUE_KGKM2_MEAN,
       BIOMASS_MT,
-      # BIOMASS_VAR,
       AVG_WEIGHT_KG
     )
 
