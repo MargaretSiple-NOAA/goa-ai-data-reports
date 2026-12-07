@@ -149,7 +149,7 @@ report_yr <- maxyr
 # Vessel specs ------------------------------------------------------------
 vessel1_spec_chunk <- paste("The Alaska Provider is 53.6 m in overall length and is powered by two main engines with 2,200 continuous horsepower. It is equipped with two forward and one stern net reel.")
 
-vessel2_spec_chunk <- paste("The Ocean Explorer is 47.2 m overall length with a 1,500 horsepower main engine. It is equipped with two forward net reels.")
+vessel2_spec_chunk <- paste("The Ocean Explorer is 47.2 m in overall length with a 1,500 horsepower main engine. It is equipped with two forward net reels.")
 
 
 # Species to include ------------------------------------------------------
