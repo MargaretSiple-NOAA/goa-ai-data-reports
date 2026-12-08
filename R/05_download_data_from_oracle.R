@@ -598,18 +598,6 @@ order by
 
 write.csv(appendix_b_tbl, file = paste0(dir_out_srvy_yr, "tables/appendix_b.csv"), row.names = FALSE)
 
-# Ex-vessel prices --------------------------------------------------------
-# Filenames are misleading
-# if (SRVY == "AI") {
-#   a <- read.csv("G:/ALEUTIAN/Survey Planning/AI_planning_species_2020.csv")
-#   write.csv(x = a, "./data/AI_planning_species_2020.csv", row.names = FALSE)
-# }
-
-if (SRVY == "GOA") {
-  # GOA_planning_species_2021.csv
-  # These are Sheet 1 from G:/GOA/Survey Planning/goa_planning_species_01052023.xlsx
-  cat("\n Using GOA_planning_species_2021.csv, which is based on goa_planning_species_01052023.xlsx. This is the most recent version of the ex-vessel prices for GOA species.")
-}
 
 cat("\n \u2705 Finished downloading all the Oracle tables.")
 

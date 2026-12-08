@@ -108,7 +108,14 @@ if (nhauls_no_btemp > 0 & nhauls_no_stemp > 0) {
 # write.csv(file = "hauls_no_btemp.csv",x = hauls_no_btemp)
 
 # Econ info ---------------------------------------------------------------
-dat <- read.csv("data/AI_planning_species_2020.csv") # Most recent AI list
+if (SRVY == "GOA") {
+  # GOA_planning_species_2021.csv
+  # These are Sheet 1 from G:/GOA/Survey Planning/goa_planning_species_01052023.xlsx
+  dat <- read.csv("data/GOA_planning_species_2023.csv")
+}else{
+  dat <- read.csv("data/AI_planning_species_2020.csv") # Most recent AI list - get from G drive
+}
+
 
 sp_prices <- dat |>
   dplyr::filter(!is.na(ex.vessel.price)) |>
