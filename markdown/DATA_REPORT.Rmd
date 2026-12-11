@@ -215,7 +215,7 @@ top_CPUE_formatted(top_CPUE = top_CPUE) |>
 # report_species contains the list of species in the report
 src <- list()
 
-spps_ordered_by_biomass <- biomass_maxyr %>%
+spps_ordered_by_biomass <- biomass_maxyr |>
     dplyr::arrange(-BIOMASS_MT)
 
 for (i in 1:4) { # 1:nrow(report_species)
@@ -300,11 +300,13 @@ for (i in 1:4) { # 1:nrow(report_species)
   # 3. Define Highest Biomass
   # This is called nmfs_highest_biomass but it can actually be infpc highest biomass if this is Aleutians or backlooged GOA.
   nmfs_highest_biomass <- df_clean |>
+    filter(`Depth (m)` == "All depths") |>
     slice_max(`Biomass (t)_num`, n = 1, with_ties = FALSE) |>
     pull(Area)
 
   # 4. Define Highest CPUE (Top 2)
   nmfs_highest_cpue <- df_clean |>
+    filter(`Depth (m)` == "All depths") |>
     slice_max(`CPUE (kg/km2)_num`, n = 2, with_ties = FALSE) |>
     pull(Area)
 
