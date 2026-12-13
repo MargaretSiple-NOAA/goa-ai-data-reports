@@ -35,6 +35,7 @@ table3s_list[["{{ species_code }}"]] |>
     `Biomass (t)` = "Biomass\n(t)",
     `% biomass in area` = "% \n biomass \n in area"
   ) |>
+  flextable::bold(i = c(5,10,15,20,25)) |> #bold the row with area totals
   flextable::compose(part = "header", i = 1, j = 6, value = as_paragraph("CPUE\n(kg/km", as_sup("2"), ")"))
 ```
 
