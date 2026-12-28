@@ -112,7 +112,7 @@ if (SRVY == "GOA") {
   # GOA_planning_species_2021.csv
   # These are Sheet 1 from G:/GOA/Survey Planning/goa_planning_species_01052023.xlsx
   dat <- read.csv("data/GOA_planning_species_2023.csv")
-}else{
+} else {
   dat <- read.csv("data/AI_planning_species_2020.csv") # Most recent AI list - get from G drive
 }
 
@@ -132,21 +132,26 @@ pricespeciescount <- nrow(sp_prices[which(!is.na(sp_prices$`Ex-vessel price`)), 
 
 # Station allocation, counts, etc. ----------------------------------------
 # Station allocation table (source: AI or GOA schema)
+# Special cases - GOA
 if (SRVY == "GOA") {
-  if (maxyr == 2025) {
-    all_allocation <- readxl::read_xlsx(path = "G:/GOA/GOA 2025/Station Logs/Station Allocation/goa_2025_station_allocation_450.xlsx", sheet = "Station Allocation") # customize from year to year
-  }
   if (maxyr == 2019) {
     all_allocation <- readxl::read_xlsx(path = "G:/GOA/GOA 2019/Station allocation/GOA2019_ 2 boat_550_RNDM_stations.xlsx", sheet = "GOA2019_ 2 boat_550_RNDM_statio") # customize from year to year
+  }
+  if (maxyr == 2025) {
+    all_allocation <- readxl::read_xlsx(path = "G:/GOA/GOA 2025/Station Logs/Station Allocation/goa_2025_station_allocation_450.xlsx", sheet = "Station Allocation") # customize from year to year
   }
   if (!maxyr %in% c(2019, 2021, 2025)) {
     print("make sure your allocation file directory is set. Or modify this part of the code to be less janky :)")
   }
-} 
-# else {
-#   all_allocation <- readxl::read_xlsx(path = here::here("data", "ai_2026_station_allocation_400stn.xlsx"), sheet = "Station Allocation")
-# }
+}
 
+# We didn't do bonus stations until 2022:
+if (maxyr <= 2021) {
+  all_allocation <- all_allocation |>
+    mutate(STATION_TYPE = "before_2022")
+}
+
+# Special cases - AI
 if (maxyr == 2024) { # get allocation from special sheet with reduced stations
   a0 <- read.csv("data/AI2024_allocation.csv", na.strings = "NA")
   table(a0$STATION_TYPE)
@@ -155,16 +160,10 @@ if (maxyr == 2024) { # get allocation from special sheet with reduced stations
 }
 
 if (maxyr == 2026) { # get allocation from special sheet with reduced stations
-  a0 <- readxl::read_xlsx("data/ai_2026_station_allocation_400stn.xlsx",sheet = 'Station Allocation')
+  a0 <- readxl::read_xlsx("data/ai_2026_station_allocation_400stn.xlsx", sheet = "Station Allocation")
   table(a0$STATION_TYPE)
   all_allocation <- a0 |>
     mutate(YEAR = 2026, SURVEY = SRVY)
-}
-
-# We didn't do bonus stations until 2022:
-if (maxyr <= 2021) {
-  all_allocation <- all_allocation |>
-    mutate(STATION_TYPE = "before_2022")
 }
 
 # Get a table of the strata and depths / regions (source: GAP_PRODUCTS)
@@ -175,9 +174,9 @@ area_type <- ifelse(SRVY == "GOA" & maxyr >= 2025, "STRATUM", "INPFC BY DEPTH")
 
 stratum_lu <- dat |>
   dplyr::mutate(SURVEY = ifelse(SURVEY_DEFINITION_ID == 47, "GOA", "AI")) |>
-  dplyr::filter(SURVEY_DEFINITION_ID == 47 & 
-                  DESIGN_YEAR == design_year & 
-                  AREA_TYPE == area_type) |>
+  dplyr::filter(SURVEY_DEFINITION_ID == 47 &
+    DESIGN_YEAR == design_year &
+    AREA_TYPE == area_type) |>
   dplyr::rename(
     STRATUM = "AREA_ID",
     MIN_DEPTH = "DEPTH_MIN_M",
@@ -285,6 +284,9 @@ if (maxyr > 2023) {
   nstationsassigned <- all_allocation |>
     filter(YEAR == maxyr & !grepl("bonus", STATION_TYPE)) |>
     nrow()
+  nbonusstations <- all_allocation |>
+    filter(YEAR == maxyr & grepl("bonus", STATION_TYPE)) |>
+    nrow()
 } else {
   nstationsassigned <- all_allocation |>
     filter(YEAR == maxyr) |>
@@ -297,8 +299,7 @@ if (maxyr > 2021) {
     nrow()
   newstation_strata <- all_allocation |>
     filter(YEAR == maxyr & grepl("new", STATION_TYPE)) |>
-    distinct(STRATUM) 
-  
+    distinct(STRATUM)
 } else {
   nnewstations <- 0
 }
@@ -445,13 +446,13 @@ otos_collected <- specimen_maxyr |>
   group_by(INPFC_AREA, `Depth range`) |>
   dplyr::summarize("Pairs of otoliths collected" = n()) |>
   ungroup() |>
-  arrange(factor(INPFC_AREA, levels = district_order)) 
+  arrange(factor(INPFC_AREA, levels = district_order))
 
 # Otolith collections - can use in oto sampling comparison table if needed
-otos_by_species <- specimen_maxyr  |>
+otos_by_species <- specimen_maxyr |>
   dplyr::group_by(SPECIES_CODE) |>
   dplyr::summarize("Pairs of otoliths collected" = n()) |>
-  ungroup() 
+  ungroup()
 
 # This is used for the presentation only
 lengths_species <- length_maxyr_species |>
@@ -560,13 +561,13 @@ if (!exists("cpue_processed")) {
 # Species in complexes (presentation) -------------------------------------
 if (pres_or_report == "pres") {
   biomass_all <- read.csv("data/local_gap_products/biomass.csv")
-  if(use_gapindex){
-  biomass_all <- biomass_total # Except this doesn't include all the species that are also in complexes
+  if (use_gapindex) {
+    biomass_all <- biomass_total # Except this doesn't include all the species that are also in complexes
   }
-  
-  complex_lookup_chr <- complex_lookup |> 
+
+  complex_lookup_chr <- complex_lookup |>
     mutate(species_code = as.character(species_code))
-  
+
   biomass_complexes <- biomass_all |>
     dplyr::filter(YEAR == maxyr &
       SPECIES_CODE %in% complex_lookup_chr$species_code &
@@ -579,7 +580,7 @@ if (pres_or_report == "pres") {
     mutate(common_name = case_when(
       BIOMASS_MT == 0 ~ paste0(common_name, "*"),
       is.na(BIOMASS_MT) ~ paste0(common_name, "*"),
-      TRUE ~ common_name)) |>
+      TRUE ~ common_name
+    )) |>
     summarise(species = toString(unique(common_name), .groups = "drop"))
 }
-
